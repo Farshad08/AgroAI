@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroAI – Crop Disease Detection</title>
+  <meta name="description" content="AI-powered real-time crop disease detection and smart farming advisory for farmers. Upload a leaf image to instantly identify plant diseases and get treatment recommendations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-icon">🌿</span>
+      <span class="nav-title">AgroAI</span>
+    </div>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" title="Toggle Language">
+        <span class="lang-icon">🌐</span>
+        <span id="langLabel">EN</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <header class="hero">
+    <div class="hero-content">
+      <div class="hero-badge" data-i18n="heroBadge">🤖 AI-Powered Detection</div>
+      <h1 class="hero-title" data-i18n="heroTitle">Detect Crop Diseases<br/><span class="gradient-text">Instantly</span></h1>
+      <p class="hero-subtitle" data-i18n="heroSubtitle">
+        Upload a leaf photo and let our deep learning model identify diseases,
+        assess severity, and recommend treatment—in seconds.
+      </p>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">38</span><span class="stat-label" data-i18n="statDiseases">Disease Classes</span></div>
+        <div class="stat"><span class="stat-num">14</span><span class="stat-label" data-i18n="statCrops">Crop Types</span></div>
+        <div class="stat"><span class="stat-num">99%</span><span class="stat-label" data-i18n="statAccuracy">Model Accuracy*</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card-anim">
+        <div class="leaf-circle">🍃</div>
+        <div class="pulse-ring r1"></div>
+        <div class="pulse-ring r2"></div>
+        <div class="pulse-ring r3"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── MAIN ── -->
+  <main class="main-container">
+
+    <!-- Upload Section -->
+    <section class="card upload-card" id="uploadSection">
+      <h2 class="card-title" data-i18n="uploadTitle">📸 Upload Leaf Image</h2>
+
+      <!-- Drop Zone -->
+      <div class="drop-zone" id="dropZone" tabindex="0" role="button"
+           aria-label="Upload leaf image">
+        <div class="drop-content" id="dropContent">
+          <div class="drop-icon">🌱</div>
+          <p class="drop-text" data-i18n="dropText">Drag & drop or click to upload</p>
+          <p class="drop-hint" data-i18n="dropHint">JPG or PNG · Max 10 MB</p>
+        </div>
+        <img class="preview-img hidden" id="previewImg" alt="Uploaded leaf preview" />
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" class="hidden" aria-label="File input" />
+      </div>
+
+      <!-- Options Row -->
+      <div class="options-row">
+        <div class="option-group">
+          <label class="option-label" for="cropSelect" data-i18n="cropLabel">🌾 Crop Type</label>
+          <select id="cropSelect" class="option-select">
+            <option value="" data-i18n="cropAny">Any / Unknown</option>
+            <option value="Tomato">Tomato</option>
+            <option value="Potato">Potato</option>
+            <option value="Corn">Corn (Maize)</option>
+            <option value="Apple">Apple</option>
+            <option value="Grape">Grape</option>
+            <option value="Pepper">Pepper (Bell)</option>
+            <option value="Strawberry">Strawberry</option>
+            <option value="Cherry">Cherry</option>
+            <option value="Peach">Peach</option>
+            <option value="Orange">Orange</option>
+            <option value="Blueberry">Blueberry</option>
+            <option value="Raspberry">Raspberry</option>
+            <option value="Soybean">Soybean</option>
+            <option value="Squash">Squash</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label class="option-label" for="locationInput" data-i18n="locationLabel">📍 Location (optional)</label>
+          <input type="text" id="locationInput" class="option-input"
+                 placeholder="e.g. Kerala, India" data-i18n-placeholder="locationPlaceholder" />
+        </div>
+      </div>
+
+      <!-- Analyze Button -->
+      <button class="analyze-btn" id="analyzeBtn" disabled>
+        <span class="btn-icon">🔬</span>
+        <span id="analyzeBtnText" data-i18n="analyzeBtn">Analyze Image</span>
+      </button>
+    </section>
+
+    <!-- Spinner -->
+    <div class="spinner-overlay hidden" id="spinnerOverlay">
+      <div class="spinner-box">
+        <div class="spinner"></div>
+        <p class="spinner-text" data-i18n="analyzing">Analyzing your crop...</p>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <section class="card results-card hidden" id="resultsSection">
+      <h2 class="card-title" data-i18n="resultsTitle">🔎 Detection Results</h2>
+
+      <div class="results-grid">
+        <!-- Result Image -->
+        <div class="result-image-wrap">
+          <img id="resultImage" alt="Analyzed leaf" class="result-image" />
+          <div class="result-image-badge" id="severityBadge">—</div>
+        </div>
+
+        <!-- Result Info -->
+        <div class="result-info">
+          <p class="result-label" data-i18n="diseaseLabel">Disease Detected</p>
+          <h3 class="result-disease" id="diseaseName">—</h3>
+
+          <p class="result-label" data-i18n="confidenceLabel">Confidence</p>
+          <div class="confidence-bar-wrap">
+            <div class="confidence-bar" id="confidenceBar"></div>
+          </div>
+          <span class="confidence-value" id="confidenceValue">0%</span>
+
+          <div class="result-meta">
+            <div class="meta-chip" id="cropChip"></div>
+            <div class="meta-chip" id="locationChip"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Advisory Section -->
+    <section class="card advisory-card hidden" id="advisorySection">
+      <h2 class="card-title" data-i18n="advisoryTitle">💡 Smart Farming Advisory</h2>
+
+      <div class="advisory-grid">
+        <!-- Treatment -->
+        <div class="advisory-block treatment-block">
+          <div class="advisory-icon">💊</div>
+          <h4 class="advisory-heading" data-i18n="treatmentTitle">Treatment Steps</h4>
+          <ul class="advisory-list" id="treatmentList"></ul>
+        </div>
+
+        <!-- Fertilizer -->
+        <div class="advisory-block fertilizer-block">
+          <div class="advisory-icon">🧪</div>
+          <h4 class="advisory-heading" data-i18n="fertilizerTitle">Fertilizer / Pesticide</h4>
+          <p class="advisory-text" id="fertilizerText"></p>
+        </div>
+
+        <!-- Preventive -->
+        <div class="advisory-block preventive-block">
+          <div class="advisory-icon">🛡️</div>
+          <h4 class="advisory-heading" data-i18n="preventiveTitle">Preventive Measures</h4>
+          <ul class="advisory-list" id="preventiveList"></ul>
+        </div>
+      </div>
+
+      <button class="reset-btn" id="resetBtn">
+        <span>🔄</span>
+        <span data-i18n="resetBtn">Analyze Another Image</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer class="footer">
+    <p>
+      <span data-i18n="footerText">AgroAI · Powered by MobileNetV2 + PlantVillage dataset · </span>
+      <span style="opacity:0.5" data-i18n="footerDisclaimer">*Accuracy on PlantVillage test set. Results may vary in field conditions.</span>
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
